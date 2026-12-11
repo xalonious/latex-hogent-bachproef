@@ -1,84 +1,367 @@
-%---------- Inleiding ---------------------------------------------------------
-
-% TODO: Is dit voorstel gebaseerd op een paper van Research Methods die je
-% vorig jaar hebt ingediend? Heb je daarbij eventueel samengewerkt met een
-% andere student?
-% Zo ja, haal dan de tekst hieronder uit commentaar en pas aan.
-
-%\paragraph{Opmerking}
-
-% Dit voorstel is gebaseerd op het onderzoeksvoorstel dat werd geschreven in het
-% kader van het vak Research Methods dat ik (vorig/dit) academiejaar heb
-% uitgewerkt (met medesturent VOORNAAM NAAM als mede-auteur).
-% 
+% Is het voorstel gebaseerd op een paper uit Research Methods? Vermeld dat
+% dan hier, met de eventuele mede-auteur en het betrokken academiejaar.
 
 \section{Inleiding}%
 \label{sec:inleiding}
 
-Waarover zal je bachelorproef gaan? Introduceer het thema en zorg dat volgende zaken zeker duidelijk aanwezig zijn:
+\subsection{Context en probleemstelling}
 
-\begin{itemize}
-  \item kaderen thema
-  \item de doelgroep
-  \item de probleemstelling en (centrale) onderzoeksvraag
-  \item de onderzoeksdoelstelling
-\end{itemize}
+Bij een periodieke onderhoudsbeurt sluit een externe technicus ter
+plaatse een eigen laptop aan op het IPv4-netwerk van een industriële
+machine. In de voorlopige casus raadpleegt de technicus de status van
+de \emph{Programmable Logic Controller} (PLC) en de meldingen op de
+\emph{Human-Machine Interface} (HMI). Een derde Ethernetapparaat op
+hetzelfde machinenetwerk valt buiten deze diagnosetaak. De beheerder
+geeft de aansluiting vrij voor de apparaten en diensten die nodig zijn
+en trekt de toestemming na afloop in. De machinebesturing en het
+bedieningspaneel moeten intussen met elkaar kunnen blijven communiceren.
 
-Denk er aan: een typische bachelorproef is \textit{toegepast onderzoek}, wat betekent dat je start vanuit een concrete probleemsituatie in bedrijfscontext, een \textbf{casus}. Het is belangrijk om je onderwerp goed af te bakenen: je gaat voor die \textit{ene specifieke probleemsituatie} op zoek naar een goede oplossing, op basis van de huidige kennis in het vakgebied.
+Het te onderzoeken probleem is hoe een organisatie deze toegang
+begrenst zonder de bestaande machinecommunicatie te verstoren.
+Een onderhoudslaptop kan verkeer sturen naar een toestel buiten de
+opdracht of naar een overbodige dienst op een toegestaan toestel.
+Toestelcontrole begrenst het eerste en dienstcontrole beperkt per
+toestel welke netwerkdiensten bereikbaar zijn. Daarnaast kunnen
+onjuiste claims via het \emph{Address Resolution Protocol} (ARP) de
+aflevering van verkeer binnen het segment verstoren als een ontvanger
+ze aanvaardt \autocite{Plummer1982,LootahEtAl2005}. ARP-validatie
+beoordeelt daarom welke adresclaims via de onderhoudsaansluiting mogen
+passeren. Het onderhoudsvenster begrenst de duur van de toegang.
 
-De doelgroep moet ook concreet en duidelijk zijn, dus geen algemene of vaag gedefinieerde groepen zoals \emph{bedrijven}, \emph{developers}, \emph{Vlamingen}, enz. Je richt je in elk geval op it-professionals, een bachelorproef is geen populariserende tekst. Eén specifiek bedrijf (die te maken hebben met een concrete probleemsituatie) is dus beter dan \emph{bedrijven} in het algemeen.
+De casus beschrijft een mogelijk onderhoudsproces bij een machinebouwer
+of automatiseringsbedrijf. Er is nog geen organisatie die de topologie,
+de diagnosetaak, de bestaande beveiliging of de voorgestelde grenzen
+heeft bevestigd. Het behoud van de huidige adressen, software en firmware
+van de eindapparaten is een voorlopige ontwerpvoorwaarde. Een
+netwerkverantwoordelijke of domeinexpert kan helpen de aannames te
+toetsen. Voor een onderbouwde praktijkcasus is ook bewijs nodig voor een
+resterend probleem binnen een werkelijk onderhoudsproces.
 
-Formuleer duidelijk de onderzoeksvraag! De begeleiders lezen nog steeds te veel voorstellen waarin we geen onderzoeksvraag terugvinden.
+Het einddoel is een advies voor de OT-netwerkbeheerder of
+automatiseringsingenieur over de inrichting van de onderhoudsaansluiting.
+Een vergelijking van bestaande maatregelen, een reproduceerbare
+\emph{proof of concept} (PoC) en een meetrapport moeten tonen welke
+aanpak bij de bevestigde eisen past en welke gevolgen die heeft voor
+beschikbaarheid en beheer.
 
-Schrijf ook iets over de doelstelling. Wat zie je als het concrete eindresultaat van je onderzoek, naast de uitgeschreven scriptie? Is het een proof-of-concept, een rapport met aanbevelingen, \ldots Met welk eindresultaat kan je je bachelorproef als een succes beschouwen?
+\subsection{Hoofdvraag en deelvragen}
 
-%---------- Stand van zaken ---------------------------------------------------
+\noindent\textbf{Hoofdvraag.}
+Hoe kan tijdelijke externe onderhoudstoegang tot een bestaand
+industrieel IPv4-netwerk worden beperkt tot de noodzakelijke apparaten,
+diensten en onderhoudsduur, zonder aanpassing van de eindapparaten en
+met behoud van de vereiste machinecommunicatie?
+
+\medskip
+\noindent\textbf{Probleemdomein}
+\begin{enumerate}
+  \item Welke beveiligingsrisico's ontstaan bij het tijdelijk aansluiten
+    van een externe onderhoudslaptop, in het bijzonder voor toegang
+    tot toestellen en diensten en voor de adresresolutie?
+  \item Welke apparaten en diensten zijn tijdens de gekozen diagnosetaak
+    nodig en welke beperkingen gelden voor beschikbaarheid, toegangstijd
+    en aanpassingen aan het netwerk?
+  \item Welke voorzieningen voor segmentatie, filtering, adresvalidatie
+    en toegangsbeheer zijn in de huidige infrastructuur beschikbaar en
+    in hoeverre dekken ze de vastgestelde eisen?
+\end{enumerate}
+
+\noindent\textbf{Oplossingsdomein}
+\begin{enumerate}
+  \setcounter{enumi}{3}
+  \item Welke architectuur biedt binnen de bestaande topologie de
+    vereiste toestel- en dienstcontrole, ARP-validatie en tijdelijke
+    toegang?
+  \item Hoe kan een Linux-gateway die functies op het onderhoudspad
+    afdwingen en toegang automatisch beëindigen zonder wijzigingen
+    aan de gesimuleerde eindapparaten?
+  \item In welke mate voldoet de PoC aan de eisen voor toestel- en
+    diensttoegang, ARP-validatie en intrekking, en welke gevolgen
+    heeft dit voor beschikbaarheid, prestaties en beheer?
+\end{enumerate}
+
+\subsection{Afbakening}
+
+Het onderzoek omvat één machinenetwerk, één tijdelijke
+onderhoudsaansluiting en drie gesimuleerde industriële eindpunten.
+De laptop geldt als minder vertrouwd. Voor de PoC controleert de
+beheerder wie de aangewezen onderhoudsinterface mag gebruiken en
+activeert die een vooraf bepaald profiel. De exclusieve toewijzing
+van de poort en die beheerprocedure vormen de vertrouwensaannames.
+Een MAC-adres bewijst de identiteit van de laptop niet. Ook bij
+een geldige adresbinding kunnen zowel het IP- als het MAC-adres
+vervalst zijn. Een toestel dat een actieve aansluiting kan
+overnemen, blijft daarom een risico. Sterkere toestelauthenticatie
+kan als aanvullende eis worden opgenomen na praktijkvalidatie.
+Identiteitsbeheer en controle van handelingen binnen een
+toegelaten toepassing vallen buiten de PoC.
+
+De gateway kan alleen beleid afdwingen op verkeer dat hem daadwerkelijk
+passeert. Verkeer tussen bestaande machineapparaten neemt in de
+beoogde topologie een pad buiten de gateway. Dat verkeer wordt als
+referentiestroom gevolgd tijdens onderhoud en herstel. De scope sluit
+productieproeven, firmwarewijzigingen, een volledige firewallvervanging
+en de ontwikkeling van een cryptografisch protocol of een volledige
+S-ARP- of TARP-implementatie uit. De resultaten gelden voor de virtuele
+opstelling en de vastgelegde testcondities. Compatibiliteit met echte
+industriële apparatuur en productiegeschiktheid vereisen afzonderlijke
+praktijkvalidatie.
 
 \section{Literatuurstudie}%
 \label{sec:literatuurstudie}
 
-Hier beschrijf je de \emph{state-of-the-art} rondom je gekozen onderzoeksdomein, d.w.z.\ een inleidende, doorlopende tekst over het onderzoeksdomein van je bachelorproef. Je steunt daarbij heel sterk op de professionele \emph{vakliteratuur}, en niet zozeer op populariserende teksten voor een breed publiek. Wat is de huidige stand van zaken in dit domein, en wat zijn nog eventuele open vragen (die misschien de aanleiding waren tot je onderzoeksvraag!)?
+\subsection{Probleemdomein}
 
-Je mag de titel van deze sectie ook aanpassen (literatuurstudie, stand van zaken, enz.). Zijn er al gelijkaardige onderzoeken gevoerd? Wat concluderen ze? Wat is het verschil met jouw onderzoek?
+In operationele technologie (OT) kunnen netwerkwijzigingen gevolgen
+hebben voor beschikbaarheid, betrouwbaarheid, timing en fysieke
+veiligheid. De NIST-richtlijn koppelt netwerksegmentatie aan
+gedocumenteerde communicatiestromen en behandelt autorisatie,
+opvolging en registratie van onderhoud als onderdelen van
+gecontroleerde toegang \autocite[§§~5.2.3.1 en 6.2.5]{StoufferEtAl2023}.
+Voor lokaal onderhoud betekent dit dat zowel de vereiste verbindingen
+als de handelingen bij opening en afsluiting van de poort moeten worden
+vastgesteld. In de casus moet blijken of bestaande apparatuur kan
+worden aangepast en hoeveel verstoring het machineproces verdraagt.
 
-Verwijs bij elke introductie van een term of bewering over het domein naar de vakliteratuur, bijvoorbeeld~\autocite{Hykes2013}! Denk zeker goed na welke werken je refereert en waarom.
+ARP levert binnen een lokaal Ethernetsegment het Ethernetadres dat bij
+een IPv4-adres hoort en voorziet zelf geen authenticatie van die
+adresinformatie \autocite{Plummer1982,BruschiEtAl2003}. Een eindapparaat
+met een statisch IPv4-adres kan nog steeds dynamische adresresolutie
+gebruiken voor zijn buren \autocite{IPRoute2Neighbour}. De relevantie van
+ARP-spoofing hangt dus af van de positie van de onderhoudslaptop in het
+lokale netwerk en van de adresvalidatie die al aanwezig is.
 
-Draag zorg voor correcte literatuurverwijzingen! Een bronvermelding hoort thuis \emph{binnen} de zin waar je je op die bron baseert, dus niet er buiten! Maak meteen een verwijzing als je gebruik maakt van een bron. Doe dit dus \emph{niet} aan het einde van een lange paragraaf. Baseer nooit teveel aansluitende tekst op eenzelfde bron.
+\subsection{Oplossingsdomein}
 
-Als je informatie over bronnen verzamelt in JabRef, zorg er dan voor dat alle nodige info aanwezig is om de bron terug te vinden (zoals uitvoerig besproken in de lessen Research Methods).
+Een afzonderlijk onderhoudssegment kan de laptop van het
+machineverkeer scheiden. Een firewall op de grens kan vervolgens
+verbindingen toelaten op basis van onder meer bestemming, protocol en
+poort \autocite{StoufferEtAl2023,ScarfoneHoffman2009}. Een beheerde
+switch biedt mogelijk controle op de bestaande onderhoudspoort. Zo
+ondersteunt de gedocumenteerde Cisco Catalyst IE3x00 uitgebreide
+IPv4-toegangslijsten op basis van adressen, protocollen en poorten
+\autocite{CiscoIEACL2025}. De praktische inzet hangt af van de
+poortconfiguratie, het gebruikte model en de mogelijkheden om
+toegang aan een onderhoudsvenster te koppelen. IPv4-toegangslijsten
+regelen toestel- en diensttoegang. Voor ARP is controle op de
+Ethernetlaag nodig, bijvoorbeeld met DAI.
 
-% Voor literatuurverwijzingen zijn er twee belangrijke commando's:
-% \autocite{KEY} => (Auteur, jaartal) Gebruik dit als de naam van de auteur
-%   geen onderdeel is van de zin.
-% \textcite{KEY} => Auteur (jaartal)  Gebruik dit als de auteursnaam wel een
-%   functie heeft in de zin (bv. ``Uit onderzoek door Doll & Hill (1954) bleek
-%   ...'')
+Tijdelijke toegang is ook beschikbaar in commerciële oplossingen.
+De Siemens SCALANCE S615 V8.1 documenteert gebruikersgebonden
+firewallregels met een vervaltijd en administratieve intrekking
+\autocite[§§~5.2 en 5.10.5.3\addsemicolon\space bijlage~A.3]{SiemensS6152024}.
+De handleiding vermeldt dat de IP-firewall verkeer dat via laag~2
+binnen hetzelfde VLAN wordt doorgestuurd buiten zijn controle laat
+\autocite[§~4.6.3.1]{SiemensS6152024}. Dit maakt de
+plaatsing van de maatregel op het daadwerkelijke verkeerspad een
+vergelijkingscriterium. De bruikbaarheid van deze functies voor een
+concrete casus hangt ook af van de toegestane netwerkwijzigingen.
 
-Je mag deze sectie nog verder onderverdelen in subsecties als dit de structuur van de tekst kan verduidelijken.
+ARP-beveiliging vult de controle op apparaten en diensten aan.
+Statische ARP-vermeldingen vergen beheer op eindapparaten die ze
+ondersteunen \autocite{IPRoute2Neighbour}. Dynamic ARP Inspection
+(DAI) voert adresvalidatie op de switch uit. De gedocumenteerde
+implementatie gebruikt op niet-vertrouwde poorten gegevens uit
+DHCP-snooping of ARP-toegangslijsten voor statisch geadresseerde hosts
+\autocite{CiscoDAI2023}. Beide maatregelen richten zich op
+adresbindingen. Het beperken van diagnose tot specifieke diensten
+of tijdvensters vergt aanvullende toegangsregels.
 
-%---------- Methodologie ------------------------------------------------------
+S-ARP koppelt digitale handtekeningen aan gecertificeerde sleutels van
+deelnemende hosts. Daarmee brengt het ontwerp zowel ondersteuning op
+die hosts als beheer van een lokale certificeringsautoriteit met zich
+mee \autocite{BruschiEtAl2003}. TARP gebruikt centraal ondertekende
+tickets met een vervaltijd om IP-MAC-koppelingen te staven. De tickets
+kunnen in ARP-antwoorden worden meegestuurd, maar de bescherming door
+ticketcontrole vereist dat de ontvangende host de tickets kan
+verifiëren en de uitgevende instantie vertrouwt
+\autocite{LootahEtAl2005}. De twee ontwerpen dienen als vergelijkingspunt
+voor de afweging tussen protocolauthenticatie en compatibiliteit met
+bestaande apparatuur. Hun beveiligingsfunctie beperkt zich tot de
+adresresolutie.
+
+Een transparante Linux-bridge kan het verkeer op de
+onderhoudsaansluiting controleren met behoud van het bestaande
+IPv4-adresplan. De \texttt{bridge}-familie van \texttt{nftables}
+kan doorgestuurde frames beoordelen op de inkomende interface en
+op kenmerken van ARP- of IPv4-verkeer
+\autocite{NetfilterNft,LinuxBridging}. Daarmee kan hetzelfde
+controlepunt toestel- en diensttoegang en ARP-validatie afdwingen
+zonder extra software op de eindapparaten. Bij TC/eBPF bepaalt de
+plaats waar het programma aan een interface is gekoppeld welk
+verkeer het kan beoordelen \autocite{Borkmann2015}. Bij AF\_XDP
+is \texttt{XDP\_SKB} de generieke terugvalmodus voor interfaces
+zonder native XDP-ondersteuning, terwijl \texttt{XDP\_DRV} native
+driverondersteuning vereist en doorgaans beter presteert
+\autocite{LinuxXDP}. Bij maatwerk moeten ook
+beleidsverval, logging en gedrag bij herstel worden uitgewerkt.
+
 \section{Methodologie}%
 \label{sec:methodologie}
 
-Hier beschrijf je hoe je van plan bent het onderzoek te voeren. Welke onderzoekstechniek ga je toepassen om elk van je onderzoeksvragen te beantwoorden? Gebruik je hiervoor literatuurstudie, interviews met belanghebbenden (bv.~voor requirements-analyse), experimenten, simulaties, vergelijkende studie, risico-analyse, PoC, \ldots?
+\subsection{Probleemanalyse}
 
-Valt je onderwerp onder één van de typische soorten bachelorproeven die besproken zijn in de lessen Research Methods (bv.\ vergelijkende studie of risico-analyse)? Zorg er dan ook voor dat we duidelijk de verschillende stappen terug vinden die we verwachten in dit soort onderzoek!
+De eerste twee weken behandelen deelvragen 1 tot en met 3. Een
+gesprek met de netwerkverantwoordelijke en beschikbare technische
+documentatie, zoals een topologieschema, onderhoudsinstructie of
+switchinventaris, moeten de uitgangssituatie staven. De analyse
+legt de route van het verkeer vast en benoemt hoe de toegang wordt
+toegekend en beëindigd. Per noodzakelijke stroom worden bestemming,
+dienst en geldigheidsduur beschreven. De bevindingen resulteren in
+een casusbeschrijving, dreigingsmodel en eisenlijst met bron per eis.
+Het vertrekpunt voor de volgende fase is een gedocumenteerd verschil
+tussen de vereiste en de bestaande bescherming, bijvoorbeeld een
+risicobeoordeling van een specifieke onderhoudshandeling.
 
-Vermijd onderzoekstechnieken die geen objectieve, meetbare resultaten kunnen opleveren. Enquêtes, bijvoorbeeld, zijn voor een bachelorproef informatica meestal \textbf{niet geschikt}. De antwoorden zijn eerder meningen dan feiten en in de praktijk blijkt het ook bijzonder moeilijk om voldoende respondenten te vinden. Studenten die een enquête willen voeren, hebben meestal ook geen goede definitie van de populatie, waardoor ook niet kan aangetoond worden dat eventuele resultaten representatief zijn.
+\subsection{Vergelijking en selectie}
 
-Uit dit onderdeel moet duidelijk naar voor komen dat je bachelorproef ook technisch voldoen\-de diepgang zal bevatten. Het zou niet kloppen als een bachelorproef informatica ook door bv.\ een student marketing zou kunnen uitgevoerd worden.
+In week 3 en 4 vergelijkt een beslismatrix voor deelvraag 4 de
+bestaande switch en firewall, een Linux-bridge met \texttt{nftables}
+en een Linux-bridge met TC/eBPF. Segmentatie geldt daarbij als
+architectuuroptie. Per aanpak worden toestelcontrole, dienstcontrole,
+ARP-validatie, eindpuntcompatibiliteit, infrastructuur, tijdelijke
+toegang en intrekking, beheerlast, beschikbaarheid bij uitval en
+prestatiekosten vastgelegd. De documentatie wordt beoordeeld voor de
+betrokken modellen en softwareversies. Metingen aan bestaande
+apparatuur zijn afhankelijk van de beschikbaarheid van een
+vergelijkbare testopstelling. Anders blijft deze referentie documentair.
 
-Je beschrijft ook al welke tools (hardware, software, diensten, \ldots) je denkt hiervoor te gebruiken of te ontwikkelen.
+\texttt{nftables} is de initiële implementatie. De evaluatie toetst
+toestel- en dienstcontrole, het ARP-beleid en de betrouwbare
+activering, intrekking en afloop van een profiel. Een TC/eBPF-variant
+wordt pas gebouwd of gemeten als een bevestigde eis ongedekt blijft
+en de variant daarvoor een toetsbare verbetering biedt, bijvoorbeeld
+bij overschrijding van het overeengekomen vertragingsbudget.
+Die proef vergelijkt hetzelfde beleid op dezelfde topologie en
+belasting. Als bestaande infrastructuur of \texttt{nftables} de
+eisen al dekt, kan die aanpak volstaan.
 
-Probeer ook een tijdschatting te maken. Hoe lang zal je met elke fase van je onderzoek bezig zijn en wat zijn de concrete \emph{deliverables} in elke fase?
+\subsection{Ontwerp en PoC}
 
-%---------- Verwachte resultaten ----------------------------------------------
-\section{Verwacht resultaat, conclusie}%
+In week 5 tot en met 7 wordt voor deelvraag 5 een Linux-gateway
+uitgewerkt op een Raspberry Pi 5 met 8~GB RAM en AArch64. De
+opgegeven uitgangsconfiguratie is Ubuntu 24.04.5 LTS met kernel
+\texttt{6.8.0-1068-raspi}. Op dezelfde Pi krijgen de laptop, de
+gateway en de industriële eindpunten elk een Linux-netwerknaamruimte.
+De Linux-bridge in de gateway verbindt twee virtuele
+Ethernetinterfaces. De interface aan de onderhoudszijde is de
+enige koppeling van de laptop met de opstelling. De andere sluit
+aan op het machinesegment, waar PLC, HMI en het derde toestel
+onderling kunnen communiceren. Al het verkeer van de laptop naar
+het machinesegment doorloopt het filter op het brugpad.
+Pakketopnames en tellers aan beide zijden toetsen de doorgifte.
+De PLC-HMI-referentiestroom blijft op het machinesegment en wordt
+afzonderlijk gemeten. Het bestaande IPv4-adresplan blijft behouden.
+Een fysieke gateway met twee Ethernetinterfaces is optioneel.
+
+Een kleine lokale beheercomponent laat de beheerder een vooraf
+vastgelegd profiel activeren of intrekken. Het profiel bevat de
+toegestane bestemmingen, diensten en een eindtijd. Eén
+\texttt{nftables}-beleid handhaaft de toestel- en dienstregels voor
+verkeer vanaf de onderhoudsinterface en valideert ARP-claims volgens
+de toegestane adresbinding. Handmatige intrekking of automatisch verval
+beëindigt ook de doorgifte voor bestaande verbindingen.
+\texttt{nftables} ondersteunt vervallende beleidselementen
+\autocite{NetfilterNft}. Tellers registreren toelatingen en
+weigeringen. De beheercomponent registreert profielwijzigingen.
+Een eenvoudige beheerinterface volstaat. Rust komt in aanmerking
+als bestaande bediening onvoldoende is voor die handelingen.
+
+\subsection{Experimentele evaluatie}
+
+In week 8 tot en met 10 vergelijkt de evaluatie voor deelvraag 6
+dezelfde topologie en onschuldige testdiensten met en zonder
+gatewaybeleid. De referentiemeting bevestigt dat alle testdiensten
+actief en bereikbaar zijn. Tijdens het venster moet de laptop
+diagnosetransacties op de toegestane PLC- en HMI-diensten kunnen
+voltooien. Twee afzonderlijke negatieve netwerkproeven toetsen
+bereikbaarheid van het uitgesloten toestel en van een uitgesloten
+dienst op een toegestaan toestel. In beide gevallen moeten de
+gatewaytellers een weigering tonen en mag de dienst geen transactie
+ontvangen.
+
+Naast de controle van normale ARP-communicatie wordt een gecontroleerde
+proef uitgevoerd om de bescherming tegen ARP-spoofing te evalueren. In
+de virtuele testomgeving wordt eerst een uitgangssituatie zonder
+bijkomende ARP-validatie vastgelegd. Vervolgens wordt vanuit de
+gesimuleerde onderhoudslaptop een vervalst ARP-bericht verstuurd waarin
+het IP-adres van de PLC aan het MAC-adres van de laptop wordt gekoppeld.
+Aan de hand van pakketopnames en de buurttabel van de HMI wordt nagegaan
+of deze ongeautoriseerde koppeling wordt aanvaard en welke invloed dit
+heeft op de communicatie met de PLC.
+
+Dezelfde proef wordt herhaald met de ARP-validatie van de gateway
+ingeschakeld. Daarbij wordt gecontroleerd of het vervalste bericht de
+machinezijde van de gateway bereikt, of de HMI de oorspronkelijke
+PLC-koppeling behoudt en of de legitieme communicatie beschikbaar blijft.
+De uitgangssituatie en configuratie worden voor beide proeven gelijk
+gehouden. De resultaten worden afzonderlijk beoordeeld op basis van
+pakketdoorgifte, de toestand van de buurttabellen en de beschikbaarheid
+van de netwerkcommunicatie.
+
+Voor intrekking worden handmatige beëindiging en automatisch
+verval afzonderlijk getest. Na het effectieve einde mag via de
+onderhoudspoort geen testtransactie meer slagen, ook niet via een
+eerder geopende verbinding. Uitval van een eventueel beheerproces en
+herstart van de gateway zijn afzonderlijke gevallen. Een
+\emph{fail-closed} onderhoudspoort kan diagnose onderbreken. Een
+\emph{fail-open} poort kan toegang buiten het venster toelaten.
+Bij uitval van het beheerproces moet een actief profiel uiterlijk
+op de ingestelde eindtijd sluiten. Na herstart blijft de
+onderhoudspoort gesloten tot een nieuwe expliciete vrijgave.
+De beschikbaarheid van de PLC-HMI-referentiestroom buiten de
+gateway wordt tijdens onderhoud, uitval en herstel afzonderlijk
+gemeten.
+
+Prestatiemetingen omvatten pakketverlies en CPU-belasting in procent,
+de mediaan en het 95e~percentiel van de retourtijd in milliseconden
+en het geheugengebruik in MiB.
+De beheerproef registreert de activerings- en intrekkingstijd aan
+de hand van testtransacties rond elke overgang, het aantal
+beheerhandelingen en de hersteltijd. Aanvaardbare grenzen voor
+vertraging, onderbreking en intrekking worden vóór de definitieve
+proeven uit de gevalideerde onderhoudseisen afgeleid.
+Vaste verkeersprofielen beschrijven de rustsituatie en een
+representatieve onderhoudsbelasting. Per profiel zijn minstens vijf
+gepaarde herhalingen voorzien, met afwisselende volgorde en
+registratie van achtergrondbelasting op de Pi.
+
+\subsection{Analyse en advies}
+
+In week 11 en 12 worden per eis de uitkomsten en afwijkingen
+gerapporteerd. De analyse bespreekt de verschillen per proefpaar
+en hun spreiding, naast de geregistreerde beheerlast. De gedeelde
+hardware en gesimuleerde diensten beperken de overdraagbaarheid
+van de metingen. De weerbaarheid tegen ARP-spoofing wordt beoordeeld
+door de resultaten van de gecontroleerde aanval met en zonder
+gatewayvalidatie te vergelijken. Daarbij worden de waargenomen
+pakketdoorgifte, de toestand van de buurttabellen en de beschikbaarheid
+van de communicatie als afzonderlijke indicatoren gerapporteerd.
+Wanneer de uitgangsmeting geen ongeautoriseerde wijziging van de
+PLC-koppeling oplevert, kan op basis van die proef geen uitspraak
+worden gedaan over het voorkomen van cachevergiftiging. Deze beperking
+wordt expliciet meegenomen in de interpretatie van de resultaten.
+
+\section{Verwachte uitkomsten}%
 \label{sec:verwachte_resultaten}
 
-Hier beschrijf je welke resultaten je verwacht. Als je metingen en simulaties uitvoert, kan je hier al mock-ups maken van de grafieken samen met de verwachte conclusies. Benoem zeker al je assen en de onderdelen van de grafiek die je gaat gebruiken. Dit zorgt ervoor dat je concreet weet welk soort data je moet verzamelen en hoe je die moet meten.
+De werkhypothese is dat een gateway op de onderhoudsaansluiting
+toegang per toestel, dienst en tijdvenster kan afdwingen terwijl
+legitieme adresresolutie, diagnose en machinecommunicatie beschikbaar
+blijven. Naar verwachting stopt de ARP-doorgifte vanaf de
+onderhoudspoort na intrekking of verval.
+Het toegevoegde controlepunt kan extra vertraging,
+beheerhandelingen en uitvaltijd voor de technicus meebrengen.
+De metingen moeten uitwijzen of die kosten binnen de afgesproken
+grenzen vallen.
 
-Wat heeft de doelgroep van je onderzoek aan het resultaat? Op welke manier zorgt jouw bachelorproef voor een meerwaarde?
-
-Hier beschrijf je wat je verwacht uit je onderzoek, met de motivatie waarom. Het is \textbf{niet} erg indien uit je onderzoek andere resultaten en conclusies vloeien dan dat je hier beschrijft: het is dan juist interessant om te onderzoeken waarom jouw hypothesen niet overeenkomen met de resultaten.
-
+De eigen onderzoeksbijdrage bestaat uit het opstellen van het
+dreigingsmodel en de toegangseisen voor één onderhoudstaak, de
+onderbouwde architectuurkeuze en de reproduceerbare uitwerking van
+de PoC. De proeven meten de gevolgen van toegang, intrekking en
+herstel voor netwerkverkeer en beheer. Als de gateway de bevestigde
+eisen vervult en een aantoonbaar voordeel biedt, kan hij verder in
+de praktijk worden gevalideerd. Bij gelijkwaardige bestaande
+voorzieningen kan hergebruik de onderbouwde uitkomst zijn. De
+onderzoekswaarde hangt af van een aantoonbaar praktijkprobleem en
+een keuze waarvan de gevolgen nog onvoldoende bekend zijn.
